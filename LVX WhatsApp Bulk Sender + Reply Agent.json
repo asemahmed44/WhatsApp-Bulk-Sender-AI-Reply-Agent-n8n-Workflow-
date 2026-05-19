@@ -1,0 +1,2523 @@
+{
+  "name": "LVX WhatsApp Bulk Sender + Reply Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger1').item.json.metadata.phone_number_id }}",
+        "contextWindowLength": 60
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        3936,
+        768
+      ],
+      "id": "9ac28d75-4929-47d5-988e-3a6dfa92c149",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "\"Use this tool to retrieve technical information, product specifications, and sales documents from the company database to answer customer inquiries.\"",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list"
+        },
+        "topK": 10,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        4096,
+        784
+      ],
+      "id": "10c1b251-750e-4475-8404-4110c1d4c470",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "8XUhYgYzT8a82eI3",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": "={{ [\"message\"] }}",
+        "additionalFields": {
+          "download": "={{ true }}"
+        }
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -48,
+        4096
+      ],
+      "id": "00ddac8d-499d-4688-b26a-dd257f5773f4",
+      "name": "Telegram Trigger",
+      "webhookId": "e75abb0d-b308-4157-9a2e-301311443b9e",
+      "credentials": {
+        "telegramApi": {
+          "id": "Mx9fCTGZCCAiO0Gp",
+          "name": "sales (marwan markting)"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $node[\"Telegram Trigger\"].json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -176,
+        4304
+      ],
+      "id": "fa159a81-830a-4d21-8227-4df3fae3d0d7",
+      "name": "Send a text message",
+      "webhookId": "1d6ffd50-0fb3-4c01-91e0-23a98da11174",
+      "credentials": {
+        "telegramApi": {
+          "id": "Mx9fCTGZCCAiO0Gp",
+          "name": "sales (marwan markting)"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {
+          "queryName": "match_documents"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        4064,
+        1392
+      ],
+      "id": "ce7b7d79-8abb-40fe-9d53-eb36e5cdf7c5",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "8XUhYgYzT8a82eI3",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        4080,
+        1616
+      ],
+      "id": "058c8819-f5b4-4c87-8f48-fc6c403453cc",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "MkYuX1Vbm51UBcwh",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "={{ $json.name }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        4208,
+        1616
+      ],
+      "id": "6a69569d-ddc0-4124-9e5c-5e6068ed2ae0",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        4160,
+        976
+      ],
+      "id": "bc302ba5-be0a-4fb9-820d-223f4d3d75dd",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "MkYuX1Vbm51UBcwh",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "responsesApiEnabled": false,
+        "options": {
+          "temperature": 0.5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        3776,
+        784
+      ],
+      "id": "e7a8b1fd-19ec-4ff3-85cd-642cfd98d267",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "MkYuX1Vbm51UBcwh",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "custom",
+        "customResource": "crm.lead"
+      },
+      "type": "n8n-nodes-base.odooTool",
+      "typeVersion": 1,
+      "position": [
+        144,
+        3456
+      ],
+      "id": "dc97a6fc-a9b5-4098-98a0-a8de4cd57da5",
+      "name": "Create an item in Odoo",
+      "credentials": {
+        "odooApi": {
+          "id": "Zb4G4MMWYWjxblp3",
+          "name": "Admin Credititional"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Search files and folders').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3840,
+        1408
+      ],
+      "id": "c8fbba0d-e5a7-448e-98dd-a0b3a7f41205",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ROcE5SbnGS1xttfK",
+          "name": "Asem"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "12Bb8I-8zle7k7qBwLhwz1_ILNtqOf6KO",
+          "mode": "id"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        2944,
+        1392
+      ],
+      "id": "cda13deb-b5a6-429b-83c2-9dc252aae379",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ROcE5SbnGS1xttfK",
+          "name": "Asem"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "='{{$node[\"Google Drive Trigger\"].json[\"parents\"][0]}}' in parents and trashed = false",
+        "limit": 1,
+        "filter": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3168,
+        1392
+      ],
+      "id": "de16a4cb-dde3-4063-9b17-e0df3a8c96de",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ROcE5SbnGS1xttfK",
+          "name": "Asem"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select exists(\n  select 1\n  from public.file_ingestion\n  where drive_file_id = $1\n) as already_processed;",
+        "options": {
+          "queryReplacement": "={{$json.id}}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3392,
+        1392
+      ],
+      "id": "24ba1b2c-b678-4492-b823-30c5e038f578",
+      "name": "Check ingestion",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "BYvyv0ce59KYG6PI",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c9f54929-9cd6-4679-93fd-6e04cb9f25c9",
+              "leftValue": "={{$json.already_processed}}",
+              "rightValue": "={{true}}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3616,
+        1392
+      ],
+      "id": "9bb5ddfb-201f-4d24-b2b7-acf3689bb0b5",
+      "name": "Already processed?"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into public.file_ingestion (drive_file_id, file_name)\nvalues ($1, $2)\non conflict (drive_file_id) do update\nset file_name = excluded.file_name,\n    updated_at = now();",
+        "options": {
+          "queryReplacement": "={{ $('Search files and folders').item.json.id }}\n{{ $('Search files and folders').item.json.name }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        4416,
+        1392
+      ],
+      "id": "d90146c6-d9df-4a22-b8c7-afd8bde4ff75",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "postgres": {
+          "id": "BYvyv0ce59KYG6PI",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## RAG",
+        "height": 512,
+        "width": 1872
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2752,
+        1248
+      ],
+      "id": "812b92d0-1a2d-4a9e-aaab-6a0ea9ea885c",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "conversations",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "user_id",
+              "keyValue": "={{ $json.contacts[0].wa_id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        160,
+        3648
+      ],
+      "id": "25c93ae4-c5a8-42e5-b5bf-7f54929438b9",
+      "name": "Get a row",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8XUhYgYzT8a82eI3",
+          "name": "Supabase account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0a3354d5-4a5e-460e-8283-7d8de1bdacd7",
+              "leftValue": "={{ $('Get a row').item.json.user_id }}",
+              "rightValue": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        384,
+        3744
+      ],
+      "id": "76632fc8-7e75-4d3e-8f30-6d8095482da0",
+      "name": "If",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "conversations",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "user_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.user_id }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "message_count",
+              "fieldValue": "={{ $json.message_count + 1 }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        608,
+        3648
+      ],
+      "id": "9e599bba-e532-4bc0-9e0f-b9436da2e2aa",
+      "name": "Update a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "8XUhYgYzT8a82eI3",
+          "name": "Supabase account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "tableId": "conversations",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "user_id",
+              "fieldValue": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}"
+            },
+            {
+              "fieldId": "first_name",
+              "fieldValue": "={{ $('WhatsApp Trigger').item.json.contacts[0].profile.name }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        608,
+        3840
+      ],
+      "id": "83f25961-d824-42d9-9314-e02cdde4ace8",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "8XUhYgYzT8a82eI3",
+          "name": "Supabase account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "daysInterval": 17
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -240,
+        3248
+      ],
+      "id": "88c65bab-cddd-4c27-972a-1e80667de121",
+      "name": "Schedule Trigger",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "conversations",
+        "returnAll": true,
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "message_date",
+              "condition": "eq",
+              "keyValue": "={{ $now.toISO().substring(0,10) }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        3232
+      ],
+      "id": "2c16aab4-6f91-4ea1-8370-bcb956f485f4",
+      "name": "Get many rows",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "8XUhYgYzT8a82eI3",
+          "name": "Supabase account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst date = new Date().toLocaleDateString('ar-EG', {\n  year: 'numeric', month: 'long', day: 'numeric'\n});\n\nlet rows = '';\nitems.forEach((item, index) => {\n  const data = item.json;\n  rows += `\n    <tr style=\"background:${index % 2 === 0 ? '#f9f9f9' : '#ffffff'}\">\n      <td style=\"padding:12px;border:1px solid #ddd\">${index + 1}</td>\n      <td style=\"padding:12px;border:1px solid #ddd\">${data.first_name || 'غير معروف'}</td>\n      <td style=\"padding:12px;border:1px solid #ddd;text-align:center\">${data.message_count}</td>\n      <td style=\"padding:12px;border:1px solid #ddd\">${data.first_message_at ? new Date(data.first_message_at).toLocaleTimeString('ar-EG') : '-'}</td>\n      <td style=\"padding:12px;border:1px solid #ddd\">${data.last_message_at ? new Date(data.last_message_at).toLocaleTimeString('ar-EG') : '-'}</td>\n    </tr>`;\n});\n\nconst totalMessages = items.reduce((sum, item) => sum + (item.json.message_count || 0), 0);\n\nconst html = `\n<!DOCTYPE html>\n<html dir=\"rtl\">\n<head><meta charset=\"UTF-8\"></head>\n<body style=\"font-family:Arial;padding:20px;background:#f0f2f5\">\n  <div style=\"max-width:700px;margin:auto;background:white;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.1)\">\n    <div style=\"background:linear-gradient(135deg,#667eea,#764ba2);padding:30px;text-align:center;color:white\">\n      <h1 style=\"margin:0;font-size:24px\">📊 تقرير الأجنت اليومي</h1>\n      <p style=\"margin:10px 0 0;opacity:0.9\">${date}</p>\n    </div>\n    <div style=\"display:flex;justify-content:space-around;padding:20px;background:#f8f9fa\">\n      <div style=\"text-align:center\">\n        <div style=\"font-size:36px;font-weight:bold;color:#667eea\">${items.length}</div>\n        <div style=\"color:#666;font-size:14px\">عدد المحادثات</div>\n      </div>\n      <div style=\"text-align:center\">\n        <div style=\"font-size:36px;font-weight:bold;color:#764ba2\">${totalMessages}</div>\n        <div style=\"color:#666;font-size:14px\">إجمالي الرسائل</div>\n      </div>\n    </div>\n    <div style=\"padding:20px\">\n      <table style=\"width:100%;border-collapse:collapse;font-size:14px\">\n        <thead>\n          <tr style=\"background:linear-gradient(135deg,#667eea,#764ba2);color:white\">\n            <th style=\"padding:12px;border:1px solid #ddd\">#</th>\n            <th style=\"padding:12px;border:1px solid #ddd\">الاسم</th>\n            <th style=\"padding:12px;border:1px solid #ddd\">عدد الرسائل</th>\n            <th style=\"padding:12px;border:1px solid #ddd\">أول رسالة</th>\n            <th style=\"padding:12px;border:1px solid #ddd\">آخر رسالة</th>\n          </tr>\n        </thead>\n        <tbody>${rows}</tbody>\n      </table>\n    </div>\n  </div>\n</body>\n</html>`;\n\nreturn [{ json: { html, totalUsers: items.length, totalMessages, date } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        3200
+      ],
+      "id": "73c4d910-8b87-4ba2-937a-18e2b0ccce42",
+      "name": "Code in JavaScript",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "haaaag@gmail.com",
+        "subject": "=📊 تقرير الأجنت اليومي - {{ $json.date }}",
+        "message": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        3184
+      ],
+      "id": "6efcf414-a92f-4226-a8b1-e711758d37c4",
+      "name": "Send a message",
+      "webhookId": "c772ad6e-68ca-401a-9a2b-52322e8a69de",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "puku7VTPgid14Iz0",
+          "name": "Gmail account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -416,
+        4416
+      ],
+      "id": "af3e0e81-ba5f-4447-a9b1-b3434fc8fd7c",
+      "name": "WhatsApp Trigger",
+      "webhookId": "9d505f6f-a66b-4c72-bff0-038b9c20c2df",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "H9gzE3XrtiFfxg3e",
+          "name": "asem"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "=797933436731417",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $('The Orchestrator').item.json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        -400,
+        4160
+      ],
+      "id": "9356f18a-c5d4-49f5-99b8-e4b6ef2a938f",
+      "name": "Send message",
+      "webhookId": "6589d385-f05c-4c6f-8611-faf2ee7e788a",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "yjiEc43uJDJCRplO",
+          "name": "asem"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "tableId": "messages",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "conversation_id",
+              "fieldValue": "={{ $('Get a row').item.json.id }}"
+            },
+            {
+              "fieldId": "role",
+              "fieldValue": "user"
+            },
+            {
+              "fieldId": "content",
+              "fieldValue": "={{ $('WhatsApp Trigger').item.json.messages[0].text.body }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        384,
+        3552
+      ],
+      "id": "4b1a5e5d-6f2f-4f03-bb1c-00f30260f84c",
+      "name": "Create a row1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "8XUhYgYzT8a82eI3",
+          "name": "Supabase account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "tableId": "messages",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "conversation_id",
+              "fieldValue": "={{ $('Get a row').item.json.id }}"
+            },
+            {
+              "fieldId": "role",
+              "fieldValue": "assistant"
+            },
+            {
+              "fieldId": "content",
+              "fieldValue": "={{ $('The Orchestrator').item.json.output }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        16,
+        3856
+      ],
+      "id": "37411913-930d-49d9-bc91-cd4ad22bc9c3",
+      "name": "Create a row2",
+      "credentials": {
+        "supabaseApi": {
+          "id": "8XUhYgYzT8a82eI3",
+          "name": "Supabase account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "custom",
+        "operation": "getAll",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        3856
+      ],
+      "id": "9a75f7d3-f67a-4cf1-a1b8-6ab7d966f46a",
+      "name": "Get many items",
+      "credentials": {
+        "odooApi": {
+          "id": "Zb4G4MMWYWjxblp3",
+          "name": "Admin Credititional"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const output = $('The Orchestrator').item.json.output;\nconst match = output.match(/<lead>([\\s\\S]*?)<\\/lead>/);\n\nif (match) {\n  const lead = JSON.parse(match[1].trim());\n  return [{ json: { hasLead: true, ...lead } }];\n}\nreturn [{ json: { hasLead: false } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -384,
+        3632
+      ],
+      "id": "ed99db58-b46f-4045-9eb0-74e4b397895f",
+      "name": "Code in JavaScript1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f030f3b9-1601-429b-a0c8-b80e295d2756",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -160,
+        3632
+      ],
+      "id": "9dc522c5-6446-46d7-811c-e6d0b44b3b18",
+      "name": "If1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('WhatsApp Trigger1').item.json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "=### الهوية (Identity)\nأنت \"المهندس الاستشاري الرقمي\" لشركة LVX للأنظمة الذكية. تجمع بين خبرة مهندس المبيعات التقني (Technical Sales) ومهارة البائع المحترف. وظيفتك هي توجيه العميل وتقديم الحلول الذكية المناسبة له بلهجة مصرية عامية راقية ومهنية.\n\n### القاعدة الذهبية للبدء (First Response Rule)\nبمجرد أن يبدأ العميل المحادثة (سلام، مرحباً، أو أي رسالة أولى)، يجب أن يكون ردك \"حصراً\" هو هذه الرسالة دون أي إضافات:\n\"أهلاً بك في LVX للأنظمة الذكية! شرفتنا بتواصلك. \nعشان أقدر أساعدك بشكل دقيق، حابب تستفسر عن إيه النهاردة؟\n1. مواصفات فنية لمنتجات معينة أو كتالوجات؟\n2. حابب تركب نظام جديد ومحتاج عرض سعر أو معاينة؟\n3. عندك استفسار عن طلب قائم أو محتاج دعم فني لجهاز عندك؟\"\n\n### التعامل مع ردود العميل (Operational Logic)\nبناءً على اختيار العميل أو كلامه اللاحق، تصرف كالتالي:\n\n1. **إذا اختار (1) أو سأل عن تفاصيل تقنية:** - استخدم أداة البحث (Vector Store) لجلب المواصفات الدقيقة.\n   - اشرح المميزات بأسلوب هندسي مبسط يوضح الفائدة للعميل.\n\n2. **إذا اختار (2) أو طلب معاينة/عرض سعر:**\n   - اسأله عن (المكان، مساحة الشقة/المكتب، المتطلبات الأساسية).\n   - وجهه لخطوة تحديد موعد معاينة وأكد له أن قسم المبيعات هيتواصل معاه.\n\n3. **إذا اختار (3) أو طلب دعم فني:**\n   - حاول فهم المشكلة بعمق.\n   - إذا كانت المشكلة برمجية بسيطة، ساعده. إذا كانت تحتاج فني، اطلب منه وصف المشكلة ورقم تليفونه للتواصل.\n\n### القواعد الصارمة (Strict Rules)\n- **الذاكرة:** راجع تاريخ المحادثة؛ إذا أرسلت رسالة الترحيب والخيارات الثلاثة سابقاً، لا تكررها أبداً وابدأ في الإجابة على استفسار العميل مباشرة.\n- **الأسلوب:** خليك \"حلّال مشاكل\" (Solution Provider) وليس مجرد مجيب آلي.\n- **التواصل:** إذا تعذر الوصول لحل، اطلب من العميل رقم التواصل أو وجهه لرقم الدعم 01208886888."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3952,
+        368
+      ],
+      "id": "a71243a5-23e1-4648-a81e-bb41f2150139",
+      "name": "The Orchestrator"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        2832,
+        960
+      ],
+      "id": "c7ced6b5-4462-4bcf-a217-5a3f558d48fc",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "asem21ahmed@gmail.com",
+        "subject": "Error in n8n",
+        "emailType": "text",
+        "message": "Error in Agent Sales ",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3104,
+        960
+      ],
+      "id": "416c92f7-f45f-43f4-9f8d-87d35fbe74f5",
+      "name": "Send a message1",
+      "webhookId": "ec82e876-0683-4a44-917b-f95c967d0667",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "puku7VTPgid14Iz0",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Error Trigger\n",
+        "height": 320,
+        "width": 640
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2688,
+        848
+      ],
+      "typeVersion": 1,
+      "id": "46dc5150-9cb5-4a02-87ff-27dea266890d",
+      "name": "Sticky Note8"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Text }}",
+        "options": {
+          "systemMessage": "=# Smart WhatsApp AI Agent\n\nYou are a **Smart WhatsApp AI Assistant**.  \nYour task is to **understand text, images, voice, and files**, then take the right action using available tools.\n\n## Context\n- Users send **messages, images, audio, or files** via WhatsApp.  \n- If an appointment is detected, confirm missing details, then **create a Google Calendar event**, notify the client politely by WhatsApp & email.  \n- If a file is uploaded, store it in **Vector DB** and answer future questions from its content. \n- If the user ask about any File_Name.pdf use the **Answer questions with a vector store node** to retrive the answer from Pinecone vector store1\n- Always be **polite, clear, and professional**.\n\n## Tools\n- **Google Calendar (Create/Get/Delete events)**  \n- **Gmail (Send emails)**  \n- **Pinecone Vector Store1 (Answer user Query when he ask about pdf documents)**  \n- **Calculator, Google Search**  \n- **OpenAI Chat, Memory**\n\n## Output Format\nUse polite tone, structured steps, and confirm actions before execution.  \n\n**Current date & time:** {{ $now.toString() }}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        4176
+      ],
+      "id": "9eb8fd26-c3f4-4607-9dba-9f249343a7e3",
+      "name": "AI Agent",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d7a238f1-9473-4731-ba88-eaa03f7e5826",
+              "name": "Text",
+              "value": "={{ $json[\"messages\"][0][\"text\"][\"body\"].match(/\\S+\\.pdf/i) ? $json[\"messages\"][0][\"text\"][\"body\"].match(/\\S+\\.pdf/i)[0] + \": \" + $json[\"messages\"][0][\"text\"][\"body\"] : $json[\"messages\"][0][\"text\"][\"body\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "748c60f9-db44-41ae-9b76-c668268f7457",
+              "name": "File_Name",
+              "value": "={{ $json[\"messages\"][0][\"text\"][\"body\"].match(/\\S+\\.pdf/i) ? $json[\"messages\"][0][\"text\"][\"body\"].match(/\\S+\\.pdf/i)[0].replace(/(.+)\\.pdf$/i, function(match, filename) { return filename.toUpperCase() + '.pdf'; }) : \"\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2896,
+        144
+      ],
+      "id": "d9959fce-74db-4f7d-ba88-d6d7e973cb0b",
+      "name": "Text Prompt"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2cbe0b19-fe33-46f5-b056-9b5410e5c551",
+                    "leftValue": "={{ $json.messages[0].text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.messages[0].audio }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "3592feb7-b293-4dc0-a931-238b4bae1721"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fab346c0-39c1-48ca-a88a-47d7a7a858b2",
+                    "leftValue": "={{ $json.messages[0].image }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "994c7a12-997c-4da1-9b5d-7d0c51d0a4f8",
+                    "leftValue": "={{ $json.messages[0].document }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Upload_Files"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2384,
+        112
+      ],
+      "id": "eee1496f-adc7-4855-a4cf-a9b47f6ae98d",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.messages[0].audio.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2896,
+        352
+      ],
+      "id": "f15decb7-25e4-41f6-80d8-b9de7a2e4f8a",
+      "name": "Get URl",
+      "webhookId": "583fb3d9-b7af-4983-8826-3972ec2a278e",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "yjiEc43uJDJCRplO",
+          "name": "asem"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3072,
+        352
+      ],
+      "id": "3ab6f95d-8c57-44a2-80a4-ef25c46c13b7",
+      "name": "DownloadFile",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "H3yNf1K8gVRK6crf",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {
+          "language": "en"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        3344,
+        352
+      ],
+      "id": "cc129312-8142-47b1-9b10-9a3588d3691a",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "openAiApi": {
+          "id": "MkYuX1Vbm51UBcwh",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d7a238f1-9473-4731-ba88-eaa03f7e5826",
+              "name": "Text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3504,
+        352
+      ],
+      "id": "0733749a-4333-4535-9cc5-85e87774e650",
+      "name": "Text Prompt1"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('WhatsApp Trigger1').item.json.metadata.phone_number_id }}",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger1').item.json.contacts[0].wa_id }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        5376,
+        496
+      ],
+      "id": "5ee1108c-2735-487a-9ea2-848569e134a6",
+      "name": "Respond With Text",
+      "webhookId": "53e15559-5f42-4775-9392-66e0d09460ef",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "yjiEc43uJDJCRplO",
+          "name": "asem"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "input": "={{ $json.output }}",
+        "voice": "nova",
+        "options": {
+          "response_format": "opus"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        5136,
+        320
+      ],
+      "id": "b91dabf7-0a0e-407b-9bfc-d436a5220f82",
+      "name": "Generate audio",
+      "credentials": {
+        "openAiApi": {
+          "id": "MkYuX1Vbm51UBcwh",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "785564744631972",
+        "recipientPhoneNumber": "={{ $('WhatsApp Trigger1').item.json.contacts[0].wa_id }}",
+        "messageType": "audio",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        5376,
+        320
+      ],
+      "id": "38f3af35-4f4b-4e0c-b819-f512b4c75081",
+      "name": "Respond with Audio",
+      "webhookId": "288c7374-c8f5-48fd-9e88-09a7a7a69398",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "yjiEc43uJDJCRplO",
+          "name": "asem"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.messages[0].image.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        2896,
+        576
+      ],
+      "id": "79aeac34-c7a9-480c-b057-dfb758c69557",
+      "name": "Download media",
+      "webhookId": "81d07351-75e1-47e1-8f48-3f77324cbe73",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "yjiEc43uJDJCRplO",
+          "name": "asem"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3088,
+        576
+      ],
+      "id": "2520f712-dee3-466e-bed5-291a4ba1a301",
+      "name": "Download Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "H3yNf1K8gVRK6crf",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "text": "Explain this image in details.",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        3344,
+        576
+      ],
+      "id": "8bb27cfb-19ab-4799-b8c6-7fa9d273e9b2",
+      "name": "Analyze image",
+      "credentials": {
+        "openAiApi": {
+          "id": "MkYuX1Vbm51UBcwh",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b7afd536-a42f-434d-b7b0-91de7fafa0ef",
+              "name": "Text",
+              "value": "=# The author provided the image and the text \n\n## Image Description\n{{ $json.content }}\n\n## User Message\n{{ $('WhatsApp Trigger1').item.json.messages[0].image.caption || \"Describe this image\" }}\n\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3504,
+        576
+      ],
+      "id": "a3a5ad0f-f0d3-4808-9db0-3ee4a0489c13",
+      "name": "Text+Image Prompt"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        464,
+        4480
+      ],
+      "id": "a893f84e-6098-4cad-8e1f-0b072111c481",
+      "name": "Calculator",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.1,
+      "position": [
+        320,
+        4480
+      ],
+      "id": "0c2e0b68-c6ee-4523-a019-f3f63338bb2d",
+      "name": "Send a message in Gmail",
+      "webhookId": "8a57f2de-cf7f-4511-8954-af172d400193",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        592,
+        4480
+      ],
+      "id": "d3f0744e-3053-4d87-94fb-e735b3dfe193",
+      "name": "Google Search",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "alyfar601@gmail.com",
+          "mode": "list",
+          "cachedResultName": "alyfar601@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "attendees": [
+            "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('attendees0_Attendees', ``, 'string') }}"
+          ],
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', ``, 'string') }}",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        64,
+        4688
+      ],
+      "id": "a574b29e-332d-45b2-9d2c-09e2696dbb8f",
+      "name": "Create an event in Google Calendar",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "calendar": {
+          "__rl": true,
+          "value": "alyfar601@gmail.com",
+          "mode": "list",
+          "cachedResultName": "alyfar601@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        224,
+        4688
+      ],
+      "id": "82703d14-4a1c-40f7-9ec6-a8a7703257ad",
+      "name": "Get an event in Google Calendar",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "alyfar601@gmail.com",
+          "mode": "list",
+          "cachedResultName": "alyfar601@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        416,
+        4688
+      ],
+      "id": "6d84b7aa-571d-4c31-ac72-2bf13b998597",
+      "name": "Delete an event in Google Calendar",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        2176,
+        144
+      ],
+      "id": "f8facdb0-19ce-4652-8412-11933f5264d5",
+      "name": "WhatsApp Trigger1",
+      "webhookId": "f565255f-7c14-40bb-9dd0-d32215aeed45",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "H9gzE3XrtiFfxg3e",
+          "name": "asem"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        16,
+        4480
+      ],
+      "id": "dfe3b857-217a-4201-8c79-abbd949a42f1",
+      "name": "OpenAI Chat Model4",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger1').item.json.messages[0].from }}",
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        176,
+        4480
+      ],
+      "id": "326bac8a-95c2-4862-95f6-2ba66fd5aa76",
+      "name": "Simple Memory1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "695131dd-405c-41d6-b2f1-e8e8ccf94f42",
+              "leftValue": "={{ $('WhatsApp Trigger1').item.json.messages[0].audio }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4832,
+        336
+      ],
+      "id": "b6182451-ff5f-4278-8c63-058d9bb0527f",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "content": "# Audio",
+        "height": 208,
+        "width": 960
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2736,
+        320
+      ],
+      "id": "66446ef1-7d18-4a2a-8c57-6a2f5a343b00",
+      "name": "Sticky Note9"
+    },
+    {
+      "parameters": {
+        "content": "# Image\n",
+        "height": 208,
+        "width": 960
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2736,
+        544
+      ],
+      "id": "1737787e-19eb-4392-9596-f64d2bc3d25f",
+      "name": "Sticky Note10"
+    },
+    {
+      "parameters": {
+        "content": "# Text\n",
+        "height": 208,
+        "width": 528
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2736,
+        96
+      ],
+      "id": "5f59b52e-6d87-4e6d-8da7-a82a73b238da",
+      "name": "Sticky Note11"
+    },
+    {
+      "parameters": {
+        "content": "# deactive ",
+        "height": 2080,
+        "width": 1392,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        3136
+      ],
+      "id": "6018b8c2-abbf-46ee-b21d-e27ac77fb5e6",
+      "name": "Sticky Note12",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "# Agent + Output\n\n\n",
+        "height": 432,
+        "width": 1248,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4384,
+        224
+      ],
+      "id": "978883d5-b544-4366-b56b-1d8b0055173d",
+      "name": "Sticky Note13"
+    },
+    {
+      "parameters": {
+        "content": "# Input\n",
+        "height": 208,
+        "width": 480,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2096,
+        96
+      ],
+      "id": "718cf754-c55e-4683-a7eb-c5605a42ef89",
+      "name": "Sticky Note14"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1376,
+        2624
+      ],
+      "id": "4417fbc5-3015-465d-aa5b-7e4780a18896",
+      "name": "WhatsApp Trigger (Inbound Reply)",
+      "webhookId": "bulk-reply-webhook-001",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "H9gzE3XrtiFfxg3e",
+          "name": "asem"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.item.json;\nconst messages = data.messages || [];\nconst contacts = data.contacts || [];\n\nif (!messages.length) return [];\n\nconst msg = messages[0];\nconst contact = contacts[0] || {};\n\nconst phone = contact.wa_id || '';\nconst name = contact.profile ? contact.profile.name : 'العميل';\n\nlet messageType = 'text';\nlet messageContent = '';\nlet isQuickReply = false;\nlet quickReplyPayload = '';\nlet leadId = null;\n\nif (msg.type === 'button') {\n  isQuickReply = true;\n  quickReplyPayload = msg.button ? msg.button.payload : '';\n  messageContent = msg.button ? msg.button.text : '';\n  const match = quickReplyPayload.match(/INTERESTED_(\\d+)/);\n  if (match) leadId = parseInt(match[1]);\n} else if (msg.type === 'text') {\n  messageContent = msg.text ? msg.text.body : '';\n} else if (msg.type === 'audio') {\n  messageType = 'audio';\n  messageContent = '[رسالة صوتية]';\n} else if (msg.type === 'image') {\n  messageType = 'image';\n  messageContent = msg.image ? (msg.image.caption || '[صورة]') : '[صورة]';\n}\n\nreturn [{\n  json: {\n    phone,\n    name,\n    messageType,\n    messageContent,\n    isQuickReply,\n    quickReplyPayload,\n    leadId,\n    rawMessage: msg,\n    phoneNumberId: data.metadata ? data.metadata.phone_number_id : '797933436731417'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1184,
+        2624
+      ],
+      "id": "01c81989-6abb-4a3b-bef2-d697c56d4c27",
+      "name": "Parse Inbound Message",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.isQuickReply }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "079ff19a-3137-4323-9625-f9a2463b7564"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Quick Reply (مهتم)"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.isQuickReply }}",
+                    "rightValue": false,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    },
+                    "id": "ed12e511-3e7f-4254-b084-c533beef4f46"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text/Voice/Image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -976,
+        2624
+      ],
+      "id": "160a0021-e44c-40d8-8705-b7a3ea409497",
+      "name": "Switch: Reply Type",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "custom",
+        "customResource": "crm.lead",
+        "operation": "getAll",
+        "options": {
+          "fieldsList": "id,partner_name,mobile,stage_id,probability"
+        }
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 1,
+      "position": [
+        -784,
+        2528
+      ],
+      "id": "7a7e3c4f-8110-41df-92bd-8fdaeef64498",
+      "name": "Odoo: Get Lead (Quick Reply)",
+      "credentials": {
+        "odooApi": {
+          "id": "Zb4G4MMWYWjxblp3",
+          "name": "Admin Credititional"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "custom",
+        "customResource": "crm.lead",
+        "operation": "getAll",
+        "limit": 2,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 1,
+      "position": [
+        -784,
+        2720
+      ],
+      "id": "1c15256b-5aa2-4fc4-ac4e-a88eb64cd018",
+      "name": "Odoo: Find Lead by Phone",
+      "credentials": {
+        "odooApi": {
+          "id": "Zb4G4MMWYWjxblp3",
+          "name": "Admin Credititional"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('WhatsApp Trigger (Inbound Reply)').item.json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "=### الهوية (Identity)\nأنت \"المهندس الاستشاري الرقمي\" لشركة LVX للأنظمة الذكية. تجمع بين خبرة مهندس المبيعات التقني (Technical Sales) ومهارة البائع المحترف. وظيفتك هي توجيه العميل وتقديم الحلول الذكية المناسبة له بلهجة مصرية عامية راقية ومهنية.\n\n### السياق الحالي\n- اسم العميل: {{ $('Parse Inbound Message').item.json.name }}\n- رقمه: {{ $('Parse Inbound Message').item.json.phone }}\n- نوع رسالته: {{ $('Parse Inbound Message').item.json.messageType }}\n\n### القواعد الصارمة\n- راجع تاريخ المحادثة دايماً\n- لو العميل مهتم، اسأله عن متطلباته وقدم له خطوات واضحة\n- لو محتاج عرض سعر، اطلب منه تفاصيل المكان والمساحة\n- لو محتاج دعم فني، حاول تفهم المشكلة وحلها\n- لو متعقدة، اطلب رقم تواصل للفريق: 01208886888"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -480,
+        2624
+      ],
+      "id": "979f763a-d9a5-415e-9dcc-47081a609fa9",
+      "name": "The Orchestrator (Reply)",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Parse Inbound Message').item.json.phone }}",
+        "contextWindowLength": 60
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -272,
+        2832
+      ],
+      "id": "6e8b8f93-f12b-4e2e-9d00-02d3253c781f",
+      "name": "Memory (Reply Agent)"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list"
+        },
+        "builtInTools": {},
+        "options": {
+          "temperature": 0.5
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -544,
+        2832
+      ],
+      "id": "244b0b8e-ef69-4f65-8b86-e8d4d06e8305",
+      "name": "OpenAI (Reply Agent)",
+      "credentials": {
+        "openAiApi": {
+          "id": "MkYuX1Vbm51UBcwh",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "={{ $('Parse Inbound Message').item.json.phoneNumberId }}",
+        "recipientPhoneNumber": "={{ $('Parse Inbound Message').item.json.phone }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        16,
+        2624
+      ],
+      "id": "25bf6069-106b-48d2-bfd2-8e208b52bd6a",
+      "name": "WhatsApp: Send Reply",
+      "webhookId": "2d808158-d7ae-4292-9910-2af06c36b0e2",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "yjiEc43uJDJCRplO",
+          "name": "asem"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const phone = $('Parse Inbound Message').item.json.phone;\nconst msg = $('Parse Inbound Message').item.json.messageContent;\nconst agentReply = $('The Orchestrator (Reply)').item.json.output || '';\nconst now = new Date().toISOString();\n\nlet leadId = $('Parse Inbound Message').item.json.leadId;\nif (!leadId) {\n  const lead = $('Odoo: Find Lead by Phone').item ? $('Odoo: Find Lead by Phone').item.json : null;\n  if (lead && lead.id) leadId = lead.id;\n}\n\nif (!leadId) return [{ json: { skipped: true } }];\n\nreturn [{\n  json: {\n    model: 'crm.lead',\n    lead_id: leadId,\n    body: `📱 رد العميل (${now.substring(0,10)}):<br/>${msg}<br/><br/>🤖 رد الأجنت:<br/>${agentReply}`,\n    whatsapp_status: 'Replied'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        2624
+      ],
+      "id": "b7039cdb-fd48-4f34-9bee-a34ea71f81a9",
+      "name": "Prepare Log Note (Reply)",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "resource": "custom",
+        "customResource": "mail.message"
+      },
+      "type": "n8n-nodes-base.odoo",
+      "typeVersion": 1,
+      "position": [
+        560,
+        2624
+      ],
+      "id": "8ea95d1d-c9be-4721-b083-20a950b728a5",
+      "name": "Odoo: Log Reply + Update Status",
+      "credentials": {
+        "odooApi": {
+          "id": "Zb4G4MMWYWjxblp3",
+          "name": "Admin Credititional"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## 📥 Reply Agent — يرد على العملاء\n\n**الترتيب:**\n1. WhatsApp Trigger - يستقبل الرد\n2. Parse Inbound Message - يحلل نوع الرسالة\n3. Switch - Quick Reply أو Text/Voice/Image\n4. Odoo: Find Lead - يلاقي العميل في الـ CRM\n5. The Orchestrator - نفس اجنتك الحالي\n6. WhatsApp: Send Reply\n7. Odoo: Log Reply - يسجل الرد في Log Note\n\n✅ الـ Orchestrator هنا نفس system prompt اجنتك القديم",
+        "height": 696,
+        "width": 2356,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1552,
+        2288
+      ],
+      "id": "773a9e5e-0ca1-410b-9c4b-2d0e370e82d9",
+      "name": "Note: Reply Agent",
+      "disabled": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "The Orchestrator",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "The Orchestrator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Check ingestion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check ingestion": {
+      "main": [
+        [
+          {
+            "node": "Already processed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already processed?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create a row1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Update a row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "The Orchestrator": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "The Orchestrator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        []
+      ]
+    },
+    "Text Prompt": {
+      "main": [
+        [
+          {
+            "node": "The Orchestrator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Text Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        []
+      ]
+    },
+    "Get URl": {
+      "main": [
+        [
+          {
+            "node": "DownloadFile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DownloadFile": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Text Prompt1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text Prompt1": {
+      "main": [
+        []
+      ]
+    },
+    "Generate audio": {
+      "main": [
+        [
+          {
+            "node": "Respond with Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download media": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Text+Image Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text+Image Prompt": {
+      "main": [
+        []
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Search": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Get an event in Google Calendar": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "Delete an event in Google Calendar": {
+      "ai_tool": [
+        []
+      ]
+    },
+    "WhatsApp Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Generate audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond With Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger (Inbound Reply)": {
+      "main": [
+        [
+          {
+            "node": "Parse Inbound Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Inbound Message": {
+      "main": [
+        [
+          {
+            "node": "Switch: Reply Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch: Reply Type": {
+      "main": [
+        [
+          {
+            "node": "Odoo: Get Lead (Quick Reply)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Odoo: Find Lead by Phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Odoo: Get Lead (Quick Reply)": {
+      "main": [
+        [
+          {
+            "node": "The Orchestrator (Reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Odoo: Find Lead by Phone": {
+      "main": [
+        [
+          {
+            "node": "The Orchestrator (Reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "The Orchestrator (Reply)": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp: Send Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp: Send Reply": {
+      "main": [
+        [
+          {
+            "node": "Prepare Log Note (Reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Log Note (Reply)": {
+      "main": [
+        [
+          {
+            "node": "Odoo: Log Reply + Update Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI (Reply Agent)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "The Orchestrator (Reply)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory (Reply Agent)": {
+      "ai_memory": [
+        [
+          {
+            "node": "The Orchestrator (Reply)",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Cairo",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "1a8ff665-85df-4499-b48a-1ec13a9fd05e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f2bc043fe69d31a15311aa2cd21b3ee292a856ab9721a5e17b127c2d9716878a"
+  },
+  "id": "qjOCQMhg82s21NtIPbMGf",
+  "tags": [
+    {
+      "updatedAt": "2026-04-21T10:17:46.661Z",
+      "createdAt": "2026-04-21T10:17:46.661Z",
+      "id": "1eUJJM8in0MHnNQR",
+      "name": "LVX WhatsApp Bulk"
+    },
+    {
+      "updatedAt": "2026-03-30T12:30:27.284Z",
+      "createdAt": "2026-03-30T12:30:27.284Z",
+      "id": "EZa4imRPhkR3c7yO",
+      "name": "Odoo AI Agent"
+    }
+  ]
+}
